@@ -1,0 +1,37 @@
+
+name: Build CHICO CHEAT APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extract project
+        run: |
+          unzip CHICO_CHEAT_Android_Project.zip
+          cd ChicoCheatAndroid
+
+      - name: Build APK
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: "8.9"
+          arguments: -p ChicoCheatAndroid assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CHICO-CHEAT-APK
+          path: ChicoCheatAndroid/app/build/outputs/apk/debug/app-debug.apk
